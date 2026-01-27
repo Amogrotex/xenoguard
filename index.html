@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>XenoGuard v2 — چت امن آنلاین/آفلاین</title>
+<style>
+:root{ --bg:#071017; --card:#0b1014; --muted:#96a0ad; --accent:#4ee7b7; --glass:rgba(255,255,255,0.03); --radius:14px; --text:#e6eef6; --danger:#ff6b6b; --soft:#0f1720; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter, 'Segoe UI', Roboto, Tahoma, 'Vazirmatn';direction:rtl;background:linear-gradient(180deg,#020409,#071017 60%);color:var(--text);}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 20% 30%, rgba(78,231,183,0.06) 0%, transparent 20%),radial-gradient(ellipse at 80% 80%, rgba(78,231,183,0.03) 0%, transparent 15%),linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px) 0 0/28px 28px;backdrop-filter:blur(6px);} 
+.app{display:grid;grid-template-columns:1fr 380px;gap:18px;padding:20px;height:100vh;align-items:stretch}
+.player{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#000,#071018);box-shadow:0 12px 40px rgba(0,0,0,0.7);display:flex;flex-direction:column}
+.player iframe{width:100%;height:100%;border:0;background:#000;min-height:420px}
+/* streamer card moved below iframe */
+.streamer-card{position:static;display:flex;align-items:center;gap:12px;padding:12px;margin:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));color:var(--text);box-shadow:0 8px 24px rgba(1,1,1,0.35);min-width:0}
+.streamer-card img{width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,0.03)}
+.streamer-meta{display:flex;flex-direction:column}
+.streamer-name{font-weight:800;font-size:15px}
+.streamer-followers{font-size:12px;color:var(--muted);margin-top:6px}
+.streamer-status{font-size:12px;margin-top:6px;color:var(--danger)}
+.streamer-link{margin-top:6px;font-size:12px;text-decoration:none;color:var(--accent)}
+.chat{display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));color:var(--text);backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,0.35);overflow:hidden}
+.chat-header{padding:16px;border-bottom:1px solid rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:space-between}
+.room-title{font-weight:900;color:var(--text);display:flex;align-items:center;gap:12px}
+.title-badge{display:inline-flex;align-items:center;gap:10px}
+.title-svg{width:36px;height:36px}
+.room-meta{font-size:12px;color:var(--muted)}
+.messages{flex:1;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;background:transparent;scroll-behavior:smooth}
+.msg-row{display:flex;gap:10px;align-items:flex-end;transition:all .18s ease}
+.msg-row.me{flex-direction:row-reverse}
+.avatar{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#061122;background:linear-gradient(135deg,var(--accent),#2cc799);flex-shrink:0}
+.bubble{max-width:78%;padding:12px;border-radius:12px;background:linear-gradient(180deg,#0e1720,#0b1216);color:var(--text);position:relative;word-break:break-word;border:1px solid rgba(255,255,255,0.02);box-shadow:0 6px 18px rgba(2,6,23,0.4)}
+.bubble.me{background:linear-gradient(90deg,#052022,#093034);} .bubble.system{background:rgba(255,107,107,0.06);color:var(--danger);font-weight:700;border:1px solid rgba(255,107,107,0.1)}
+.msg-meta{font-size:11px;color:var(--muted);margin-top:8px}
+.input-area{display:flex;padding:14px;border-top:1px solid rgba(255,255,255,0.02);gap:10px;background:linear-gradient(180deg,transparent, rgba(255,255,255,0.01));align-items:center}
+.input-area input{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:transparent;color:var(--text);outline:none;font-size:14px;transition:box-shadow .15s}
+.input-area input:focus{box-shadow:0 6px 18px rgba(78,231,183,0.06)}
+.input-area button{padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#2cc799);color:#032;cursor:pointer;font-weight:700}
+.overlay{position:fixed;inset:0;background:linear-gradient(rgba(2,6,23,0.6),rgba(2,6,23,0.85));display:flex;align-items:center;justify-content:center;z-index:999}
+.card{background:linear-gradient(180deg,#071018,#0b1116);padding:22px;border-radius:12px;width:520px;text-align:center;color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,0.6)}
+.card input{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--text);margin-bottom:10px}
+.card .small{font-size:13px;color:var(--muted)}
+.card .actions{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.title-text{font-weight:900;font-size:18px;letter-spacing:0.6px}
+.title-sub{font-size:12px;color:var(--muted)}
+.messages::-webkit-scrollbar{width:10px}
+.messages::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#0b1216,#12202a);border-radius:999px}
+@media(max-width:900px){.app{grid-template-columns:1fr;grid-auto-rows:1fr;}}
+.system-note{font-size:13px;color:var(--muted);margin-top:8px}
+button{background:transparent;border:1px solid rgba(255,255,255,0.02);padding:8px 12px;border-radius:8px;color:var(--text);cursor:pointer}
+button:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<!-- Overlay (auth) -->
+<div class="overlay" id="overlay">
+  <div class="card" role="dialog" aria-modal="true" aria-label="ورود به XenoGuard">
+    <div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:12px">
+      <svg class="title-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4ee7b7"/><stop offset="1" stop-color="#2cc799"/></linearGradient></defs>
+        <rect x="6" y="10" width="52" height="44" rx="8" fill="url(#g)" opacity="0.12"></rect>
+        <path d="M16 36c0-8 7-14 16-14s16 6 16 14" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="32" cy="22" r="4" fill="url(#g)"></circle>
+      </svg>
+      <div style="text-align:right">
+        <div class="title-text">XenoGuard</div>
+        <div class="title-sub">چت امن — آنلاین یا آفلاین (نسخهٔ PC)</div>
+      </div>
+    </div>
+
+    <div id="authArea">
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px">
+        <button id="tabLogin">ورود</button>
+        <button id="tabSignup">ثبت‌نام</button>
+      </div>
+
+      <div id="loginForm">
+        <input id="loginUser" placeholder="نام کاربری" />
+        <input id="loginPass" placeholder="رمز عبور" type="password" />
+        <input id="loginStreamer" placeholder="نام استریمر (aparat) برای چت" />
+        <div class="actions">
+          <button id="doLogin">ورود امن</button>
+        </div>
+        <div class="meta system-note">اگر می‌خواهی آنلاین باشی: در سرور PC خود یک auth+ws اجرا کن (راهنما در پایین). در غیر اینصورت حالت Secure Offline استفاده می‌شود.</div>
+      </div>
+
+      <div id="signupForm" style="display:none">
+        <input id="suUser" placeholder="نام کاربری" />
+        <input id="suPass" placeholder="رمز عبور" type="password" />
+        <input id="suPass2" placeholder="تکرار رمز عبور" type="password" />
+        <input id="suDisplay" placeholder="نام نمایشی (نمایش در چت)" />
+        <div class="actions">
+          <button id="doSignup">ثبت‌نام امن</button>
+        </div>
+        <div class="meta system-note">رمزها با PBKDF2 و کلید امضا (ECDSA P-256) ساخته می‌شوند. اگر آنلاین شدی، کلید عمومی به سرور ارسال می‌شود.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- main app -->
+<div class="app" id="app" style="display:none">
+  <div class="player">
+    <!-- iframe first, streamer card below -->
+    <iframe id="aparatPlayer" allowfullscreen sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+
+    <div class="streamer-card" id="streamerCard" style="display:none">
+      <img id="streamerAvatar" src="" alt="avatar"/>
+      <div class="streamer-meta">
+        <div class="streamer-name" id="streamerName">—</div>
+        <div class="streamer-followers" id="streamerFollowers">— دنبال‌کننده</div>
+        <div class="streamer-status" id="streamerStatus">—</div>
+        <a id="streamerLink" href="#" target="_blank" class="streamer-link">مشاهده در آپارات</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat" role="region" aria-label="چت زنده">
+    <div class="chat-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="room-title">
+          <div class="title-badge">
+            <svg class="title-svg" viewBox="0 0 64 64" aria-hidden="true"><use href="#"/></svg>
+            <div style="text-align:right">
+              <div id="roomTitleText" style="font-weight:800">چت — <span id="roomStream">—</span></div>
+              <div class="room-meta">پیام‌ها امضا شده و زنجیرهٔ اعتبار بررسی می‌شود</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">برای ارسال پیام، متن را تایپ کن و Enter بزن</div>
+    </div>
+
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <div class="input-area" id="inputArea">
+      <input id="messageInput" placeholder="پیام یا دستور (/help)..." autocomplete="off" />
+      <button id="sendBtn">ارسال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Configuration =================
+   Set AUTH_SERVER and WS_SERVER to use your PC as server.
+   Example: AUTH_SERVER = 'http://192.168.1.10:3000' and WS_SERVER = 'ws://192.168.1.10:3001'
+==================================================*/
+const AUTH_SERVER = '';
+const WS_SERVER = '';
+const PROFILE_PROXY = '';
+const APP_DB = 'xenoguard_v2_db';
+const MSG_STORE = 'messages';
+const USER_STORE = 'users';
+const STREAM_DEFAULT = 'default_stream';
+const MAX_MSG_LENGTH = 800;
+const RATE_LIMIT_MS = 750;
+
+/* ================= Utilities ================= */
+function tlog(...a){ console.log('[XG]',...a); }
+function errlog(...a){ console.error('[XG]',...a); }
+
+/* ================= IndexedDB wrapper ================= */
+function idbOpen(name, version=1){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open(name, version);
+    r.onupgradeneeded = e => { const db = e.target.result; if(!db.objectStoreNames.contains(USER_STORE)) db.createObjectStore(USER_STORE, { keyPath:'username' }); if(!db.objectStoreNames.contains(MSG_STORE)) db.createObjectStore(MSG_STORE, { keyPath:'id' }); };
+    r.onsuccess = ()=> res(r.result);
+    r.onerror = ()=> rej(r.error);
+  });
+}
+async function idbPut(store, obj){ const db = await idbOpen(APP_DB); return new Promise((res,rej)=>{ const tx = db.transaction(store,'readwrite'); tx.objectStore(store).put(obj); tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error); }); }
+async function idbGet(store, key){ const db = await idbOpen(APP_DB); return new Promise((res,rej)=>{ const tx = db.transaction(store,'readonly'); const r = tx.objectStore(store).get(key); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(tx.error); }); }
+async function idbGetAll(store){ const db = await idbOpen(APP_DB); return new Promise((res,rej)=>{ const tx = db.transaction(store,'readonly'); const r = tx.objectStore(store).getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(tx.error); }); }
+async function idbDelete(store,key){ const db = await idbOpen(APP_DB); return new Promise((res,rej)=>{ const tx = db.transaction(store,'readwrite'); const r = tx.objectStore(store).delete(key); tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error); }); }
+
+/* ================= Crypto helpers ================= */
+async function sha256hex(str){ const enc = new TextEncoder().encode(str); const hash = await crypto.subtle.digest('SHA-256', enc); return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function genSalt(){ const a = crypto.getRandomValues(new Uint8Array(16)); return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function pbkdf2Hex(password, salt, iterations=120000){ const pw = new TextEncoder().encode(password); const key = await crypto.subtle.importKey('raw', pw, {name:'PBKDF2'}, false, ['deriveBits']); const params = {name:'PBKDF2', salt:new TextEncoder().encode(salt), iterations, hash:'SHA-256'}; const bits = await crypto.subtle.deriveBits(params, key, 256); return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function generateECDSAKeyPair(){ return crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign','verify']); }
+async function exportPublicKeyJWK(key){ return crypto.subtle.exportKey('jwk', key); }
+async function exportPrivateKeyJWK(key){ return crypto.subtle.exportKey('jwk', key); }
+async function importPublicKeyFromJWK(jwk){ return crypto.subtle.importKey('jwk', jwk, {name:'ECDSA', namedCurve:'P-256'}, true, ['verify']); }
+async function importPrivateKeyFromJWK(jwk){ return crypto.subtle.importKey('jwk', jwk, {name:'ECDSA', namedCurve:'P-256'}, true, ['sign']); }
+async function signMessage(privateKeyCryptoKey, message){ const data = new TextEncoder().encode(message); const sig = await crypto.subtle.sign({name:'ECDSA', hash:{name:'SHA-256'}}, privateKeyCryptoKey, data); return bytesToHex(new Uint8Array(sig)); }
+async function verifySignature(publicKeyCryptoKey, message, signatureHex){ const data = new TextEncoder().encode(message); const sig = hexToBytes(signatureHex); return crypto.subtle.verify({name:'ECDSA', hash:{name:'SHA-256'}}, publicKeyCryptoKey, sig, data); }
+function hexToBytes(hex){ if(hex.length%2) hex='0'+hex; const out=new Uint8Array(hex.length/2); for(let i=0;i<hex.length;i+=2) out[i/2]=parseInt(hex.substr(i,2),16); return out; }
+function bytesToHex(b){ return Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+
+/* =================== App State =================== */
+let currentUser = null;
+let currentDisplay = null;
+let currentPrivateJWK = null;
+let currentPublicJWK = null;
+let currentPrivateKeyCrypto = null;
+let currentPublicKeyCrypto = null;
+let token = null;
+let currentStream = STREAM_DEFAULT;
+let lastSentAt = 0;
+let ws = null;
+let bc = null; try{ if('BroadcastChannel' in window) bc = new BroadcastChannel('xenoguard_v2_bc'); }catch(e){ bc=null; }
+const seenIds = new Set();
+
+/* =================== UI helpers =================== */
+const overlay = document.getElementById('overlay');
+const app = document.getElementById('app');
+const messagesEl = document.getElementById('messages');
+const player = document.getElementById('aparatPlayer');
+const streamerCard = document.getElementById('streamerCard');
+
+function timeFmt(iso){ const d = new Date(iso); return d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}); }
+function removeEmojis(s){ return s.replace(/[^\p{L}\p{N}\p{P}\p{Z}]/gu,''); }
+function sanitizeUsername(s){ return String(s).trim().replace(/[\u202a-\u202e\u200e\u200f]/g,'').slice(0,32); }
+function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+function renderMessage(m){ if(!m || !m.id) return; if(m.stream && m.stream !== currentStream) return; if(seenIds.has(m.id)) return; seenIds.add(m.id); const me = m.user === currentUser; const row = document.createElement('div'); row.className = 'msg-row' + (me? ' me':''); const avatar = document.createElement('div'); avatar.className='avatar'; avatar.textContent = (m.user||'?')[0]?.toUpperCase() || '?'; const bubble = document.createElement('div'); bubble.className = 'bubble' + (m.type==='system' ? ' system' : (me? ' me':'')); if(m.type === 'system'){ bubble.textContent = m.text; } else if(m.type === 'me'){ bubble.innerHTML = `<strong>— ${escapeHtml(m.user)} ${escapeHtml(m.text)}</strong>`; } else { bubble.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="msg-meta">${escapeHtml(m.user)} · ${timeFmt(m.time)}</div>`; } row.appendChild(avatar); row.appendChild(bubble); messagesEl.appendChild(row); while(messagesEl.children.length > 400) messagesEl.removeChild(messagesEl.firstChild); messagesEl.scrollTop = messagesEl.scrollHeight; }
+function renderPersonalSystem(text){ const m = { id:'s_'+Date.now()+'_'+Math.floor(Math.random()*1000000), user:'BOT', text:removeEmojis(text), time:new Date().toISOString(), type:'system' }; renderMessage(m); }
+
+/* =================== Message persistence (offline) =================== */
+async function readMessagesForStream(stream){ const all = await idbGetAll(MSG_STORE); return all.filter(m=>m.stream===stream).sort((a,b)=>a.ts - b.ts); }
+async function saveMessageToDB(m){ return idbPut(MSG_STORE, m); }
+
+/* =================== Network: WebSocket & Broadcast =================== */
+function broadcastLocal(obj){ obj.stream = currentStream; if(bc) bc.postMessage(obj); try{ localStorage.setItem('xg_v2_bc_fallback', JSON.stringify({t:Date.now(),d:obj})); }catch(e){} }
+if(bc){ bc.onmessage = async ev => { const d = ev.data; if(!d || d.stream !== currentStream) return; if(d.type === 'message' && d.msg) await handleIncomingNetworkMessage(d.msg, d.pubkey, d.sig); }; }
+window.addEventListener('storage', async e=>{ if(!e.key) return; if(e.key === 'xg_v2_bc_fallback'){ try{ const payload = JSON.parse(e.newValue); if(payload && payload.d && payload.d.stream===currentStream){ const d = payload.d; if(d.type==='message' && d.msg) await handleIncomingNetworkMessage(d.msg, d.pubkey, d.sig); } }catch(err){} } });
+
+async function connectWebSocket(){ if(!WS_SERVER) return; try{ ws = new WebSocket(WS_SERVER); ws.onopen = ()=>{ tlog('ws connected'); if(token) ws.send(JSON.stringify({type:'auth', token})); }; ws.onmessage = async e=>{ try{ const d = JSON.parse(e.data); if(d.type==='message') await handleIncomingNetworkMessage(d.msg, d.pubkey, d.sig); }catch(ex){ errlog('ws msg parse',ex); } }; ws.onclose = ()=>{ tlog('ws closed'); setTimeout(()=>connectWebSocket(),3000); }; ws.onerror = (ev)=>{ errlog('ws error',ev); ws.close(); }; }catch(ex){ errlog('ws connect ex',ex); } }
+
+async function handleIncomingNetworkMessage(msg, pubkeyJWK, sigHex){ try{ const existing = await idbGet(MSG_STORE, msg.id).catch(()=>null); if(existing){ tlog('Duplicate message skipped', msg.id); return; } if(msg.stream !== currentStream) return; const pub = await importPublicKeyFromJWK(pubkeyJWK); const ok = await verifySignature(pub, serializeMessageForSigning(msg), sigHex); if(!ok){ tlog('Rejected message with invalid signature', msg.id); return; } msg.ts = Date.now(); await saveMessageToDB(msg); renderMessage(msg); }catch(ex){ errlog('incoming handle error', ex); } }
+
+function serializeMessageForSigning(msg){ return `${msg.id}|${msg.user}|${msg.text}|${msg.time}|${msg.stream||''}`; }
+
+/* =================== Commands =================== */
+function parseCommand(raw){ const txt = raw.trim(); const parts = txt.split(/\s+/); return { cmd: parts[0].slice(1).toLowerCase(), args: parts.slice(1) }; }
+async function handleCommand(raw){ const {cmd,args} = parseCommand(raw); if(cmd==='help'){ renderPersonalSystem('دستورات: /help /me متن /nick نام_جدید /clear /roll NdM /shrug /tableflip'); } else if(cmd==='me'){ const payload = args.join(' '); if(!payload) return renderPersonalSystem('استفاده: /me متن'); await createAndSendMessage(payload,'me'); } else if(cmd==='nick'){ const newn = args.join(' ').trim(); if(!newn) return renderPersonalSystem('نام جدید وارد نشده'); const u = await idbGet(USER_STORE, currentUser); if(u){ u.display = sanitizeUsername(newn); await idbPut(USER_STORE, u); currentDisplay = u.display; renderPersonalSystem('نام نمایش شما تغییر کرد'); } } else if(cmd==='clear'){ const msgs = await readMessagesForStream(currentStream); for(const m of msgs){ await idbDelete(MSG_STORE, m.id); } messagesEl.innerHTML=''; renderPersonalSystem('تاریخچهٔ چت پاک شد (محلی).'); } else if(cmd==='roll'){ const spec = args[0]||'1d6'; const m = spec.match(/(\d+)d(\d+)/i); if(!m) return renderPersonalSystem('فرمت نادرست. مثال: /roll 2d6'); const n = Math.min(20, parseInt(m[1],10)), s = Math.min(1000, parseInt(m[2],10)); const rolls = []; for(let i=0;i<n;i++) rolls.push(1+Math.floor(Math.random()*s)); renderPersonalSystem(`${currentDisplay||currentUser} پرتاب کرد: ${rolls.join(', ')} — مجموع: ${rolls.reduce((a,b)=>a+b,0)}`); } else if(cmd==='shrug'){ await createAndSendMessage('¯\\_(ツ)_/¯'); } else if(cmd==='tableflip'){ await createAndSendMessage('(╯°□°）╯︵ ┻━┻'); } else renderPersonalSystem('دستور یافت نشد. /help'); }
+
+/* =================== Create & Send Message =================== */
+async function createAndSendMessage(text, type='normal'){ try{ if(!currentUser) return renderPersonalSystem('ابتدا وارد شوید'); const now = Date.now(); if(now - lastSentAt < RATE_LIMIT_MS) return renderPersonalSystem('ارسال سریع مجاز نیست — کمی صبر کن'); lastSentAt = now; text = removeEmojis(String(text)).slice(0, MAX_MSG_LENGTH); const id = 'm_'+Date.now()+'_'+Math.floor(Math.random()*1000000); const msg = { id, user: currentUser, display: currentDisplay||currentUser, text, time: new Date().toISOString(), type, stream: currentStream }; const serialized = serializeMessageForSigning(msg); if(!currentPrivateKeyCrypto) { renderPersonalSystem('کلید خصوصی بارگذاری نشده'); return; } const sig = await signMessage(currentPrivateKeyCrypto, serialized); msg.pubkey = currentPublicJWK; msg.ts = Date.now(); await saveMessageToDB(msg); renderMessage(msg); const payload = { type:'message', msg, pubkey: currentPublicJWK, sig }; if(ws && ws.readyState === WebSocket.OPEN){ ws.send(JSON.stringify(payload)); } broadcastLocal(payload); if(AUTH_SERVER){ try{ await fetch(`${AUTH_SERVER}/api/relay`, { method:'POST', headers:{'Content-Type':'application/json','Authorization': token?`Bearer ${token}`:'',}, body: JSON.stringify(payload)}); }catch(e){ tlog('relay failed', e); } } }catch(ex){ errlog('send error', ex); renderPersonalSystem('خطا در ارسال پیام'); } }
+
+/* =================== Auth flow (hybrid) =================== */
+async function createUserOffline(username,password,display){ username = sanitizeUsername(username); if(!username || !password) throw new Error('empty'); const existing = await idbGet(USER_STORE, username); if(existing) throw new Error('نام کاربری موجود است'); const salt = await genSalt(); const pwHash = await pbkdf2Hex(password, salt, 120000); const pair = await generateECDSAKeyPair(); const pubJWK = await exportPublicKeyJWK(pair.publicKey); const privJWK = await exportPrivateKeyJWK(pair.privateKey); const userObj = { username, display: display||username, salt, pwHash, pubJWK, privJWK, created: Date.now() }; await idbPut(USER_STORE, userObj); return true; }
+
+async function createUserOnline(username,password,display){ const pair = await generateECDSAKeyPair(); const pubJWK = await exportPublicKeyJWK(pair.publicKey); const privJWK = await exportPrivateKeyJWK(pair.privateKey); const res = await fetch(`${AUTH_SERVER}/api/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username, password, display, pubJWK }) }); if(!res.ok) throw new Error('server register failed'); const body = await res.json(); const salt = await genSalt(); const pwHash = await pbkdf2Hex(password, salt, 120000); const userObj = { username, display: display||username, salt, pwHash, pubJWK, privJWK, created: Date.now() }; await idbPut(USER_STORE, userObj); return true; }
+
+async function verifyUserOffline(username,password){ username = sanitizeUsername(username); const u = await idbGet(USER_STORE, username); if(!u) return false; const h = await pbkdf2Hex(password, u.salt, 120000); if(h !== u.pwHash) return false; currentUser = username; currentDisplay = u.display || username; currentPrivateJWK = u.privJWK; currentPublicJWK = u.pubJWK; currentPrivateKeyCrypto = await importPrivateKeyFromJWK(currentPrivateJWK); currentPublicKeyCrypto = await importPublicKeyFromJWK(currentPublicJWK); return true; }
+
+async function verifyUserOnline(username,password){ const res = await fetch(`${AUTH_SERVER}/api/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username, password }) }); if(!res.ok) return false; const body = await res.json(); token = body.token; currentUser = username; currentDisplay = body.display || username; currentPublicJWK = body.pubJWK; const u = await idbGet(USER_STORE, username); if(u && u.privJWK){ currentPrivateJWK = u.privJWK; currentPrivateKeyCrypto = await importPrivateKeyFromJWK(currentPrivateJWK); currentPublicKeyCrypto = await importPublicKeyFromJWK(currentPublicJWK); } else { renderPersonalSystem('کلید خصوصی محلی یافت نشد — برای امضای پیام‌ها باید کلید خصوصی را وارد یا تولید کنید.'); } return true; }
+
+/* UI Wiring */
+const tabLogin = document.getElementById('tabLogin'); const tabSignup = document.getElementById('tabSignup'); const loginForm = document.getElementById('loginForm'); const signupForm = document.getElementById('signupForm'); const doSignupBtn = document.getElementById('doSignup'); const doLoginBtn = document.getElementById('doLogin');
+
+tabLogin.onclick = ()=>{ loginForm.style.display='block'; signupForm.style.display='none'; }
+tabSignup.onclick = ()=>{ loginForm.style.display='none'; signupForm.style.display='block'; }
+
+doSignupBtn.onclick = async ()=>{ try{ const user = document.getElementById('suUser').value.trim(); const pass = document.getElementById('suPass').value; const pass2 = document.getElementById('suPass2').value; const display = document.getElementById('suDisplay').value.trim() || user; if(!user || !pass || !pass2) return alert('تمام فیلدها را پر کنید'); if(pass !== pass2) return alert('رمزها مطابقت ندارند'); if(AUTH_SERVER){ await createUserOnline(user,pass,display); alert('ثبت‌نام آنلاین با موفقیت انجام شد — حالا وارد شو'); } else { await createUserOffline(user,pass,display); alert('ثبت‌نام آفلاین با موفقیت انجام شد — حالا وارد شو'); } tabLogin.click(); document.getElementById('loginUser').value = user; }catch(err){ alert(err.message || 'خطا'); } };
+
+doLoginBtn.onclick = async ()=>{ try{ const user = document.getElementById('loginUser').value.trim(); const pass = document.getElementById('loginPass').value; const streamer = document.getElementById('loginStreamer').value.trim() || STREAM_DEFAULT; if(!user || !pass) return alert('نام کاربری و رمز لازم است'); let ok=false; if(AUTH_SERVER){ ok = await verifyUserOnline(user,pass); } else { ok = await verifyUserOffline(user,pass); } if(!ok) return alert('نام کاربری یا رمز اشتباه است'); currentStream = streamer; document.getElementById('roomStream').textContent = currentStream; overlay.style.display='none'; app.style.display='grid'; player.src = `https://www.aparat.com/embed/live/${encodeURIComponent(currentStream)}`; const msgs = await readMessagesForStream(currentStream); messagesEl.innerHTML=''; for(const m of msgs) renderMessage(m); const p = await fetchStreamerProfile(currentStream); if(p){ document.getElementById('streamerName').textContent = p.name; document.getElementById('streamerFollowers').textContent = (p.followers||0).toLocaleString('fa-IR') + ' دنبال‌کننده'; document.getElementById('streamerStatus').textContent = p.live? 'در حال پخش 🔴' : 'آفلاین'; const img = document.getElementById('streamerAvatar'); img.src = p.avatar || ''; const link = document.getElementById('streamerLink'); link.href = p.link || `https://www.aparat.com/${currentStream}`; streamerCard.style.display='flex'; } else { streamerCard.style.display='none'; } renderPersonalSystem(`خوش آمدی، ${currentDisplay||currentUser} — شما به چت ${currentStream} متصل شدی.`); if(WS_SERVER) connectWebSocket(); }catch(err){ errlog(err); alert('خطا در ورود'); } };
+
+/* input handling */
+const input = document.getElementById('messageInput');
+const sendBtn = document.getElementById('sendBtn');
+input.addEventListener('keydown', e=>{ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); const text = input.value.trim(); if(!text) return; if(text.startsWith('/')) handleCommand(text); else createAndSendMessage(text); input.value=''; } });
+sendBtn.onclick = ()=>{ const text = input.value.trim(); if(!text) return; if(text.startsWith('/')) handleCommand(text); else createAndSendMessage(text); input.value=''; };
+
+/* profile fetch (safe) */
+async function fetchStreamerProfile(name){ try{ const apiUrl = PROFILE_PROXY ? (PROFILE_PROXY + encodeURIComponent(name)) : `https://www.aparat.com/etc/api/profile/username/${encodeURIComponent(name)}`; const res = await fetch(apiUrl); if(!res.ok) return null; const data = await res.json(); const profile = data.profile||data||{}; const user = profile.user||profile; const p = { name: user.name || user.username || name, avatar: user.icon || profile.pic_m || profile.pic_b || '', followers: profile.followers || profile.follower_cnt || profile.followerCount || 0, live: profile.online || profile.live_status || false, link: `https://www.aparat.com/${name}` }; return p; }catch(err){ tlog('profile fetch failed', err); return null; } }
+
+/* startup */
+(async ()=>{ await idbOpen(APP_DB); tlog('XenoGuard v2 initialized (hybrid mode)'); renderPersonalSystem('XenoGuard آماده است — برای تجربهٔ آنلاین: در فایل پیکربندی AUTH_SERVER و WS_SERVER را تنظیم کن و سرور را روی PC اجرا کن (راهنما در پایین).'); })();
+
+</script>
+
+<!--
+  == Server example (Node.js + Express + ws) ==
+  Save as `server.js` and run `npm init -y && npm i express ws body-parser jsonwebtoken bcryptjs cors` then `node server.js`
+
+  IMPORTANT: This example is a minimal demo for LAN/testing. Do NOT expose to the public internet without HTTPS and hardening.
+-->
+
+</body>
+</html>
