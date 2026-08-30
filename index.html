@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XenoChat — Telegram-style chat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E" />
+<!-- CSP: scripts/styles stay same-origin; https/wss allowed for a remote backend
+     (GitHub Pages can't send headers, so this ships in the markup). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="stylesheet" href="style.css" />
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- ======================= AUTH OVERLAY ======================= -->
+<div id="authOverlay" class="overlay">
+  <div class="card">
+    <div class="brand">
+      <div class="brand-badge">💬</div>
+      <div>
+        <div class="brand-title">XenoChat</div>
+        <div class="brand-sub">Telegram-style chatroom</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" type="button">Sign in</button>
+      <button id="tabSignup" class="tab" type="button">Create account</button>
+    </div>
+
+    <form id="loginForm" autocomplete="on">
+      <label>Username<input id="loginUsername" name="username" required minlength="3" maxlength="24" autocomplete="username" /></label>
+      <label>Password<input id="loginPassword" name="password" type="password" required autocomplete="current-password" /></label>
+      <p id="authError" class="error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+
+    <form id="signupForm" class="hidden" autocomplete="on">
+      <label>Username<input id="suUsername" required minlength="3" maxlength="24" autocomplete="username" /></label>
+      <label>Display name (shown in chat)<input id="suDisplay" maxlength="32" autocomplete="nickname" /></label>
+      <label>Password<input id="suPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" /></label>
+      <label>Repeat password<input id="suPassword2" type="password" required minlength="8" maxlength="128" autocomplete="new-password" /></label>
+      <p id="suError" class="error" role="alert"></p>
+      <button class="primary" type="submit">Create account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================ APP ============================ -->
+<div id="app" class="app hidden">
+
+  <aside id="sidebar" class="sidebar">
+    <header class="sidebar-head">
+      <div class="me">
+        <div id="myAvatar" class="avatar sm"></div>
+        <div class="me-meta">
+          <div id="myName" class="me-name"></div>
+          <div class="me-sub muted">online</div>
+        </div>
+      </div>
+      <button id="logoutBtn" class="icon-btn" title="Sign out">⎋</button>
+    </header>
+
+    <div class="search-row">
+      <input id="searchInput" placeholder="Search chats" />
+      <button id="newChannelBtn" class="primary sm-btn" title="New channel">＋ Chat</button>
+    </div>
+
+    <div id="channelList" class="channel-list"></div>
+
+    <footer class="online-section">
+      <div class="online-head">Online — <span id="onlineCount">0</span></div>
+      <div id="onlineList" class="online-list"></div>
+    </footer>
+  </aside>
+
+  <main class="main">
+    <header class="chat-head">
+      <button id="menuToggle" class="icon-btn" title="Menu">☰</button>
+      <div class="chat-head-info">
+        <div id="chatTitle" class="chat-title"></div>
+        <div class="chat-sub muted"><span id="chatSub"></span></div>
+      </div>
+      <div id="typingIndicator" class="typing hidden"></div>
+    </header>
+
+    <div id="messages" class="messages">
+      <button id="loadEarlier" class="load-earlier hidden" type="button">Load earlier messages</button>
+    </div>
+
+    <div id="replyBar" class="reply-bar hidden">
+      <div class="reply-info">
+        <span class="reply-label">Replying to</span>
+        <span id="replyText" class="reply-text" dir="auto"></span>
+      </div>
+      <button id="replyCancel" class="icon-btn" title="Cancel reply">✕</button>
+    </div>
+
+    <div id="imgPreview" class="img-preview hidden">
+      <img id="imgPreviewThumb" alt="attachment preview" />
+      <button id="imgPreviewCancel" class="icon-btn" title="Remove attachment">✕</button>
+    </div>
+
+    <footer class="input-bar">
+      <button id="emojiBtn" class="icon-btn" title="Emoji">😊</button>
+      <button id="attachBtn" class="icon-btn" title="Send photo">📎</button>
+      <textarea id="input" rows="1" placeholder="Write a message…"></textarea>
+      <button id="sendBtn" class="send-btn" title="Send">➤</button>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+      <div id="emojiPop" class="emoji-pop hidden"></div>
+    </footer>
+  </main>
+</div>
+
+<!-- ======================= CREATE CHANNEL MODAL ======================= -->
+<div id="channelModal" class="modal-overlay hidden">
+  <div class="modal card">
+    <div class="brand-title">New chat</div>
+    <form id="channelForm">
+      <label>Channel name<input id="channelName" required minlength="2" maxlength="30" placeholder="e.g. Football" /></label>
+      <p id="channelError" class="error"></p>
+      <div class="modal-actions">
+        <button type="button" id="channelCancel" class="ghost">Cancel</button>
+        <button type="submit" class="primary">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
